@@ -1,0 +1,12 @@
+opencv-python
+numpy
+tqdm
+torch
+PyYAML
+torchvision
+natsort
+pillow
+scikit-image
+lpips
+pandas
+matplotlib
