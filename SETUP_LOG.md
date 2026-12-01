@@ -39,17 +39,23 @@ Everything that goes into the report's setup section, recorded as we do it.
 
 | Item | Value |
 |---|---|
-| PSNR/SSIM | Y = 16 + 65.481R + 128.553G + 24.966B, 4-px border crop, data range 255, SSIM via skimage |
-| LPIPS | `lpips.LPIPS(net='alex')`, `normalize=True`, full RGB uncropped; lpips version: see env.txt |
+| Script | `eval.py --model --dataset --condition` → `results/metrics.csv` (columns: model, dataset, condition, image, psnr, ssim, lpips, lap_ratio). Re-running a (model, dataset, condition) replaces its rows |
+| PSNR | Y = 16 + 65.481R + 128.553G + 24.966B (R,G,B in [0,1]; Y kept as float, not rounded), 4-px border crop on both images, data range 255 |
+| SSIM | Same Y and crop; skimage `structural_similarity(data_range=255, gaussian_weights=True, sigma=1.5, use_sample_covariance=False)`, i.e. the original Wang et al. 2004 settings (skimage defaults differ) |
+| LPIPS | `lpips.LPIPS(net='alex')` (lpips 0.1.4), RGB in [0,1] with `normalize=True`, full image **uncropped** (plan Appendix B says crop; we follow B2/this log: uncropped). AlexNet backbone from torchvision `alexnet-owt-7be5be79.pth` |
+| lap_ratio (B6) | var(`cv2.Laplacian(gray, CV_64F)`) of SR / same for HR, full image, gray = `cv2.COLOR_RGB2GRAY`. Computed for every row |
+| Sanity: HR vs HR | `eval.py --sanity --dataset set5`: PSNR inf, SSIM 1, LPIPS 0 ✔ |
+| Sanity: bicubic | Set5 28.429 dB / 0.8111 (paper 28.43 / 0.8211); BSD100 25.961 / 0.6681 (paper 25.94 / 0.6935). PSNR matches the paper; our SSIM is 0.01–0.025 lower, consistent with the standard SSIM values reported in later SR papers (e.g. EDSR/RCAN: Set5 ≈0.810, B100 ≈0.668) → the SRGAN paper's SSIM implementation likely differs. Mention in E0 |
 
 ## Environment
 
 | Item | Value |
 |---|---|
 | Machine (Person A) | Windows 10, NVIDIA GeForce RTX 2070 (8 GB), driver 581.57 |
-| Machine (Person B) | Ubuntu 22.04.5 LTS, Lenovo Legion Pro 7 16IAX10H, NVIDIA GeForce RTX 5070 Ti Laptop GPU, 12227 MiB, driver   595.99.02 |
-| Python | 3.11.18, conda env `srgan`; torch 2.6.0+cu124 installed with pip (Person B: Python 3.11.16, torch 2.6.0+cu124) |
+| Machine (Person B) | Ubuntu 22.04.5 LTS, Lenovo Legion Pro 7 16IAX10H, NVIDIA GeForce RTX 5070 Ti Laptop GPU (12227 MiB), driver 595.99.02 |
+| Python (Person A) | 3.11.18, conda env `srgan`; torch 2.6.0+cu124 installed with pip |
+| Python (Person B) | 3.11, conda env `srgan`; torch 2.11.0+cu128. The RTX 5070 Ti is Blackwell (sm_120), which cu124 builds do not support ("no kernel image is available"), so Person B uses a cu128 build. Packages: `env_personB.txt` |
 | Note | Norton Antivirus intercepts HTTPS on Person A's machine; conda needed `CONDA_SSL_VERIFY=<certifi + Norton wscert.pem bundle>` and pip `--use-feature=truststore` |
 | Which runs where | E0, E1: Person A's machine. E3: Person B's machine. Record the machine for each table/figure |
-| Packages | `env.txt` (`pip freeze`) |
+| Packages | `env.txt` (Person A, `pip freeze`), `env_personB.txt` (Person B) |
 | Seeds | inference is deterministic; noise seeds per image: see Data |
