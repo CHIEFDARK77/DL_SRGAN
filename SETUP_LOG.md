@@ -52,11 +52,13 @@ Everything that goes into the report's setup section, recorded as we do it.
 
 | Item | Value |
 |---|---|
-| Machine (Person A) | Windows 10, NVIDIA GeForce RTX 2070 (8 GB), driver 581.57 |
+| Machine (Person A) | Since 2026-12-01: Ubuntu 24.04.4 LTS, AMD Ryzen 7 9700X, NVIDIA GeForce RTX 5070 (12227 MiB), driver 595.99.02. (Before: Windows 10, RTX 2070 8 GB, driver 581.57; no reported results come from that machine) |
 | Machine (Person B) | Ubuntu 22.04.5 LTS, Lenovo Legion Pro 7 16IAX10H, NVIDIA GeForce RTX 5070 Ti Laptop GPU (12227 MiB), driver 595.99.02 |
-| Python (Person A) | 3.11.18, conda env `srgan`; torch 2.6.0+cu124 installed with pip |
+| Python (Person A) | 3.11, conda env `srgan`; torch 2.11.0+cu128 (Blackwell, same reason as Person B). Package versions identical to Person B's (pillow 13.0.0, numpy 2.4.6, scikit-image 0.26.0, lpips 0.1.4, opencv 5.1.0.95). Old Windows env: torch 2.6.0+cu124 (see git history of `env.txt`) |
 | Python (Person B) | 3.11, conda env `srgan`; torch 2.11.0+cu128. The RTX 5070 Ti is Blackwell (sm_120), which cu124 builds do not support ("no kernel image is available"), so Person B uses a cu128 build. Packages: `env_personB.txt` |
-| Note | Norton Antivirus intercepts HTTPS on Person A's machine; conda needed `CONDA_SSL_VERIFY=<certifi + Norton wscert.pem bundle>` and pip `--use-feature=truststore` |
-| Which runs where | E0, E1: Person A's machine. E3: Person B's machine. Record the machine for each table/figure |
+| Note | (Old Windows machine only) Norton Antivirus intercepted HTTPS; conda needed `CONDA_SSL_VERIFY=<certifi + Norton wscert.pem bundle>` and pip `--use-feature=truststore` |
+| Which runs where | E0 (Table 1), E1 (Table 2): Person A's RTX 5070 machine, 2026-12-01. E3 (metrics.csv rows for noise*/jpeg*): Person B's machine, 2026-12-02 (`run_e3.py`, log in `results/e3_runlog.txt`). Record the machine for each table/figure |
+| E3 cross-check | Person A independently re-ran all 36 E3 runs on the RTX 5070 (2026-12-03): per-image max |Δ| vs B's rows = 0.0016 dB PSNR, 0.00007 SSIM, 0.0003 LPIPS (GPU non-determinism); B's rows kept. Failure strips (A4) are made from Person A's local SR outputs |
+| CPU vs GPU check | E0/E1 were also run once on CPU (torch 2.15.0+cpu) on the same machine: per-image max |Δ| over all 984 rows = 0.006 dB PSNR, 0.0001 SSIM, 0.0004 LPIPS; bicubic identical. Means unchanged at reported precision |
 | Packages | `env.txt` (Person A, `pip freeze`), `env_personB.txt` (Person B) |
 | Seeds | inference is deterministic; noise seeds per image: see Data |
