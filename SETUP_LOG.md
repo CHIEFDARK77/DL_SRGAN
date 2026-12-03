@@ -32,8 +32,9 @@ Everything that goes into the report's setup section, recorded as we do it.
 | Effect of preprocessing | Cropped to /4: set14 4 images, bsd100 all 100 (481×321 → 480×320); others 0. Grayscale → RGB (3 identical channels): 1 image in set14. Per-image sizes in `data/manifest.csv` |
 | Resize function | `sr_common.bicubic_resize` = `PIL.Image.resize(..., Image.Resampling.BICUBIC)`, Pillow 13.0.0, used for HR→LR **and** the bicubic baseline (×4 up). Note: the paper used MATLAB `imresize`; PIL bicubic differs slightly, so small PSNR gaps in E0 are expected |
 | Clean LR | `data/lr/<dataset>/clean/`, exactly HR/4 in each dimension (checked by `prepare_data.py` verify step and by `run_sr.py --model bicubic` size check on set5) |
-| Noise seeding rule | _TODO (B3)_ |
-| JPEG encoder | _TODO (B3)_ |
+| Noise seeding rule | `degrade.py`: seed = zlib.crc32(f"{dataset}/{image}/sigma{σ}") → numpy.random.default_rng(seed) (numpy 2.4.6); i.i.d. N(0, σ²) per pixel and per RGB channel, σ ∈ {5,10,20} on 0–255; clip to [0,255], round. Deterministic across machines and runs |
+| JPEG encoder | Pillow 13.0.0 (libjpeg-turbo 3.2.0, libjpeg API 6.2), quality ∈ {90,50,20}, 4:2:0 chroma subsampling, optimize=False, progressive=False; encoded and decoded in memory (byte-identical to a saved .jpg), stored as PNG |
+| Degraded LR check | Mean PSNR vs clean LR, Urban100 / Manga109: noise5 34.27 / 34.60, noise10 28.31 / 28.70, noise20 22.44 / 22.89, jpeg90 33.94 / 29.33, jpeg50 28.10 / 25.20, jpeg20 25.24 / 22.88 dB. Monotonic ✔. Noise slightly above theory (34.15/28.13/22.11) due to clipping. Manga109 JPEG is much harsher than Urban100 (4:2:0 chroma on saturated line art): jpeg90 on Manga109 ≈ noise10 in PSNR. Previews: figures/degradation_preview_*.png |
 
 ## Metrics (Person B)
 
