@@ -80,7 +80,8 @@ class LPIPSMetric:
         self.torch = torch
         self.device = torch.device(device)
         self.net = lpips.LPIPS(net="alex", verbose=False).eval().to(self.device)
-        self.version = getattr(lpips, "__version__", "unknown")
+        from importlib.metadata import version
+        self.version = version("lpips")
 
     def _to_tensor(self, rgb_uint8):
         t = self.torch.from_numpy(rgb_uint8.astype(np.float32) / 255.0)
