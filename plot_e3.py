@@ -73,20 +73,25 @@ def mean_ci(x):
 # --------------------------------------------------------------------------- Figure 1
 def place_end_labels(ax, labs, min_gap=0.075):
     """Direct labels at line ends, pushed apart so they never overlap (min_gap = fraction of
-    the y-range), each joined to its line end by a thin leader."""
+    the axis height), each joined to its line end by a thin leader. Works on linear and log
+    y-axes (spacing is done in the axis' own scale)."""
     lo, hi = ax.get_ylim()
-    gap = min_gap * (hi - lo)
+    log = ax.get_yscale() == "log"
+    fwd = (lambda v: np.log10(v)) if log else (lambda v: v)
+    inv = (lambda v: 10 ** v) if log else (lambda v: v)
+    flo, fhi = fwd(lo), fwd(hi)
+    gap = min_gap * (fhi - flo)
     labs = sorted(labs)  # by y
-    ys = [y for y, _, _ in labs]
+    ys = [fwd(y) for y, _, _ in labs]
     for k in range(1, len(ys)):            # push up
         ys[k] = max(ys[k], ys[k - 1] + gap)
-    over = ys[-1] - (hi - gap / 2)
+    over = ys[-1] - (fhi - gap / 2)
     if over > 0:                           # shift the stack down if it ran off the top
         ys = [y - over for y in ys]
     for k in range(len(ys) - 2, -1, -1):   # and keep the order after shifting
         ys[k] = min(ys[k], ys[k + 1] - gap)
     for (y0, x0, name), y in zip(labs, ys):
-        ax.annotate(name, xy=(x0, y0), xytext=(x0 + 0.28, y), textcoords="data", va="center",
+        ax.annotate(name, xy=(x0, y0), xytext=(x0 + 0.28, inv(y)), textcoords="data", va="center",
                     fontsize=9, color=INK,
                     arrowprops=dict(arrowstyle="-", color="#9e9e9e", lw=0.7, shrinkA=0, shrinkB=4))
     ax.set_ylim(lo, hi)
