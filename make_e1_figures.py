@@ -31,7 +31,9 @@ from sr_common import ROOT, SCALE, hr_dir, sr_dir
 DATASETS = [("bsd100", "BSD100 (reference)"), ("urban100", "Urban100"), ("manga109", "Manga109")]
 MODELS = [("bicubic", "Bicubic"), ("srresnet", "SRResNet"), ("srgan", "SRGAN")]
 # Reference categorical palette, slots 1-3 in fixed order (dataviz skill, references/palette.md)
-COLOR = {"bicubic": "#257de0", "srresnet": "#f47230", "srgan": "#00b894"}
+# Same colours and markers as plot_e3.py (B5), so every figure in the talk/report matches
+COLOR = {"srresnet": "#257de0", "srgan": "#f47230", "bicubic": "#00b894"}
+MARKER = {"srresnet": "o", "srgan": "s", "bicubic": "^"}
 INK, INK2, GRID, SHADE = "#191919", "#666666", "#e6e6e6", "#f2f2f2"
 
 
@@ -60,7 +62,7 @@ def pd_plane(df, out):
                     arrowprops=dict(arrowstyle="->", color=INK2, lw=1.2, shrinkA=7, shrinkB=7))
         for key, label in MODELS:
             r = m.loc[key]
-            ax.scatter(r.psnr, r.lpips, s=90, color=COLOR[key], edgecolor="white", linewidth=2, zorder=3,
+            ax.scatter(r.psnr, r.lpips, s=90, color=COLOR[key], marker=MARKER[key], edgecolor="white", linewidth=2, zorder=3,
                        label=label)
             ax.annotate(f"{label}\n{r.psnr:.2f} dB · {r.lpips:.3f}", (r.psnr, r.lpips),
                         textcoords="offset points", xytext=(0, 10), ha="center", fontsize=8.5, color=INK)
@@ -95,7 +97,7 @@ def disagreement(df, out):
         ax.add_patch(plt.Rectangle((-lim_x, -lim_y), lim_x, lim_y, color=SHADE, zorder=0))
         ax.axhline(0, color=INK2, lw=1)
         ax.axvline(0, color=INK2, lw=1)
-        ax.scatter(dp, dl, s=28, color=COLOR["srgan"], edgecolor="white", linewidth=1, zorder=3)
+        ax.scatter(dp, dl, s=28, color=COLOR["srgan"], marker=MARKER["srgan"], edgecolor="white", linewidth=1, zorder=3)
         frac = np.mean((dp < 0) & (dl < 0))
         ax.text(lim_x * 0.95, lim_y * 0.93,
                 f"Shaded quadrant: {frac:.0%} of {len(dp)} images\nPSNR prefers SRResNet,\nLPIPS prefers SRGAN"
